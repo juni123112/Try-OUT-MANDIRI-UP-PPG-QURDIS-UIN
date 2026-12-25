@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Try Out UP PPG Al-Qur'an Hadis - Kemenag</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- jsPDF & AutoTable untuk ekspor PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        kemenag: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        ocean: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 50%, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        @keyframes pulseAlert {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-pulse-alert {
+            animation: pulseAlert 1.5s infinite;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #059669; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #047857; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- Background Ornamen Islami Halus -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10 opacity-10">
+        <svg class="absolute -top-24 -right-24 w-96 h-96 text-emerald-700" viewBox="0 0 200 200" fill="currentColor">
+            <path d="M100,0 L122,78 L200,100 L122,122 L100,200 L78,122 L0,100 L78,78 Z"/>
+        </svg>
+        <svg class="absolute -bottom-24 -left-24 w-96 h-96 text-blue-700" viewBox="0 0 200 200" fill="currentColor">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="12"/>
+            <path d="M100,20 L120,80 L180,100 L120,120 L100,180 L80,120 L20,100 L80,80 Z"/>
+        </svg>
+    </div>
+
+    <!-- Custom Modal / Message Box (Pengganti alert/confirm) -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border-t-4 border-emerald-600 transform transition-all" id="customModalContent">
+            <div class="flex items-start gap-4">
+                <div id="modalIcon" class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-xl">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-1">Informasi</h3>
+                    <p id="modalMessage" class="text-slate-600 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+            <div id="modalButtons" class="mt-6 flex justify-end gap-3">
+                <button id="modalCancelBtn" class="hidden px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">Batal</button>
+                <button id="modalOkBtn" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl items-center gap-3 text-sm font-medium">
+        <i id="toastIcon" class="fa-solid fa-check-circle text-emerald-400"></i>
+        <span id="toastText">Pesan notifikasi</span>
+    </div>
+
+    <!-- ==========================================
+         HALAMAN 1: BERANDA (LOGIN PESERTA)
+    =========================================== -->
+    <section id="pageLogin" class="min-h-screen flex flex-col justify-between p-4 sm:p-6">
+        <!-- Header Bar -->
+        <header class="max-w-5xl w-full mx-auto flex justify-between items-center py-2">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-blue-700 text-white flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-mosque text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-emerald-900 text-sm sm:text-base leading-tight">CBT UP PPG Kemenag</h1>
+                    <p class="text-xs text-slate-500 font-medium">Sistem Ujian Digital Terpadu</p>
+                </div>
+            </div>
+            <button onclick="openTeacherLogin()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 font-semibold text-xs sm:text-sm shadow-sm transition">
+                <i class="fa-solid fa-chalkboard-user text-emerald-600"></i>
+                <span>Portal Guru</span>
+            </button>
+        </header>
+
+        <!-- Main Card -->
+        <main class="max-w-5xl w-full mx-auto my-6 grid lg:grid-cols-12 gap-8 items-center">
+            <!-- Sisi Kiri: Branding & Informasi -->
+            <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold tracking-wide">
+                    <i class="fa-solid fa-book-quran"></i>
+                    <span>UJI PENGETAHUAN (UP) UKM PPG 2025</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight">
+                    Try Out <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-700">Al-Qur'an Hadis</span>
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Simulasi Computer Based Test (CBT) modern berstandar Kementerian Agama RI. Dilengkapi 50 butir soal berbasis TPACK, timer otomatis, dan sistem pengawasan integritas.
+                </p>
+
+                <!-- Info Badges -->
+                <div class="grid grid-cols-3 gap-3 pt-2">
+                    <div class="glass-card rounded-2xl p-3 text-center shadow-sm">
+                        <div class="text-emerald-600 text-xl mb-1"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="font-bold text-slate-800 text-sm sm:text-base">50 Soal</div>
+                        <div class="text-[11px] text-slate-500">Pilihan Ganda</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 text-center shadow-sm">
+                        <div class="text-blue-600 text-xl mb-1"><i class="fa-regular fa-clock"></i></div>
+                        <div class="font-bold text-slate-800 text-sm sm:text-base">120 Menit</div>
+                        <div class="text-[11px] text-slate-500">Auto Submit</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 text-center shadow-sm">
+                        <div class="text-amber-600 text-xl mb-1"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="font-bold text-slate-800 text-sm sm:text-base">Anti-Curang</div>
+                        <div class="text-[11px] text-slate-500">Maks. 3x Warn</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sisi Kanan: Form Login Peserta -->
+            <div class="lg:col-span-6">
+                <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-100 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600"></div>
+                    <div class="flex items-center justify-center mb-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-50 to-blue-50 border border-emerald-100 flex items-center justify-center text-3xl text-emerald-700 animate-float shadow-inner">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-center text-slate-900 mb-1">Assalamu'alaikum, Peserta!</h3>
+                    <p class="text-center text-xs sm:text-sm text-slate-500 mb-6">Silakan masukkan identitas Anda untuk memulai ujian</p>
+
+                    <form id="loginForm" onsubmit="handleStartExam(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                <i class="fa-regular fa-user mr-1 text-emerald-600"></i> Nama Lengkap Peserta
+                            </label>
+                            <input type="text" id="studentName" required placeholder="Contoh: Ahmad Fauzan, S.Pd.I"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium transition shadow-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                <i class="fa-solid fa-book-quran mr-1 text-emerald-600"></i> Materi Ujian UP
+                            </label>
+                            <input type="text" readonly value="Al-Qur'an Hadis"
+                                class="w-full px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 font-bold text-sm cursor-not-allowed">
+                        </div>
+
+                        <!-- Petunjuk Anti Curang Ringkas -->
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex gap-3 items-start">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+                            <p class="text-[11px] sm:text-xs text-amber-900 leading-relaxed">
+                                <strong>Sistem Keamanan Aktif:</strong> Dilarang berpindah tab, membuka aplikasi lain, atau meminimalkan layar. Pelanggaran <strong>3 kali</strong> akan menghentikan ujian secara otomatis.
+                            </p>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-blue-700 hover:from-emerald-700 hover:to-blue-800 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition transform active:scale-[0.98]">
+                            <span>Mulai Ujian Sekarang</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="max-w-5xl w-full mx-auto text-center py-3 text-xs text-slate-500">
+            <p class="font-medium">Penyusun: <span class="text-emerald-800 font-bold">Junialdi, S.Pd, Gr</span></p>
+            <p class="mt-0.5 opacity-80">CBT Try Out UP UKM PPG Al-Qur'an Hadis &copy; 2025</p>
+        </footer>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 2: HALAMAN UJIAN (CBT)
+    =========================================== -->
+    <section id="pageExam" class="hidden min-h-screen flex-col">
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <!-- Info Peserta -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user-graduate text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div id="examStudentName" class="font-bold text-slate-900 text-xs sm:text-sm truncate">Nama Peserta</div>
+                        <div class="text-[10px] sm:text-xs text-emerald-700 font-medium">UP Al-Qur'an Hadis</div>
+                    </div>
+                </div>
+
+                <!-- Timer Countdown & Indikator Pelanggaran -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Violation Badge -->
+                    <div id="violationBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                        <i class="fa-solid fa-shield-cat"></i>
+                        <span>Pelanggaran: <span id="violationCount">0</span>/3</span>
+                    </div>
+
+                    <!-- Timer -->
+                    <div id="timerBox" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-blue-800 text-white font-mono font-bold text-sm sm:text-base shadow-md">
+                        <i class="fa-regular fa-clock text-emerald-200"></i>
+                        <span id="timerDisplay">120:00</span>
+                    </div>
+
+                    <!-- Toggle Fullscreen -->
+                    <button onclick="toggleFullScreen()" title="Mode Layar Penuh" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+
+                    <!-- Tombol Navigasi Mobile -->
+                    <button onclick="toggleNavDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-table-cells"></i>
+                        <span id="mobileProgressText">0/50</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama Ujian -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid lg:grid-cols-12 gap-5 items-start">
+            <!-- Panel Kiri: Soal & Opsi -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-4">
+                <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+                    <!-- Header Nomor Soal -->
+                    <div class="bg-gradient-to-r from-emerald-50 to-blue-50 px-5 py-3.5 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold text-xs sm:text-sm">
+                                Soal No. <span id="currentQuestionNumber">1</span>
+                            </span>
+                            <span id="questionTopic" class="text-[11px] sm:text-xs font-semibold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-lg">
+                                Topik
+                            </span>
+                        </div>
+                        <button onclick="toggleMarkQuestion()" id="markBtn" class="px-3 py-1 rounded-lg border border-amber-300 bg-white text-amber-700 hover:bg-amber-50 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-flag"></i>
+                            <span>Ragu-ragu</span>
+                        </button>
+                    </div>
+
+                    <!-- Teks Soal -->
+                    <div class="p-5 sm:p-7">
+                        <p id="questionText" class="text-slate-800 text-sm sm:text-base lg:text-[17px] leading-relaxed font-medium mb-6"></p>
+
+                        <!-- Pilihan Ganda A - E -->
+                        <div id="optionsContainer" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Navigasi Bawah -->
+                    <div class="px-5 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="prevQuestion()" id="prevBtn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-xs sm:text-sm flex items-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span>Sebelumnya</span>
+                        </button>
+
+                        <button onclick="confirmSubmitExam()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/20 flex items-center gap-2 transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Selesai & Kumpulkan</span>
+                        </button>
+
+                        <button onclick="nextQuestion()" id="nextBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition">
+                            <span>Selanjutnya</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Kanan: Navigasi Nomor Soal (Desktop) -->
+            <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-20">
+                <div class="bg-white rounded-3xl shadow-md border border-slate-100 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells text-emerald-600"></i>
+                            <span>Navigasi Soal</span>
+                        </h3>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                            <span id="answeredCount">0</span>/50
+                        </span>
+                    </div>
+
+                    <!-- Grid 50 Nomor -->
+                    <div id="questionNavGrid" class="grid grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1 pb-2"></div>
+
+                    <!-- Legenda -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-600">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Terjawab</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Aktif</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum</div>
+                    </div>
+
+                    <button onclick="confirmSubmitExam()" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-blue-700 text-white font-bold text-xs shadow-md hover:opacity-95 transition">
+                        Selesai Ujian
+                    </button>
+                </div>
+            </aside>
+        </main>
+    </section>
+
+    <!-- Mobile Drawer Navigasi Soal -->
+    <div id="mobileNavDrawer" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm lg:hidden" onclick="toggleNavDrawer()">
+        <div class="absolute right-0 top-0 bottom-0 w-72 bg-white shadow-2xl p-5 flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-900">Navigasi Soal (50)</h3>
+                <button onclick="toggleNavDrawer()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="mobileQuestionNavGrid" class="grid grid-cols-5 gap-2 overflow-y-auto flex-1 pr-1"></div>
+            <button onclick="toggleNavDrawer(); confirmSubmitExam();" class="mt-4 w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">
+                Selesai & Kumpulkan
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         HALAMAN 3: HASIL PESERTA
+    =========================================== -->
+    <section id="pageResult" class="hidden min-h-screen py-8 px-4">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <!-- Kartu Ringkasan Skor -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl border border-emerald-100 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-600"></div>
+
+                <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mb-4 shadow-inner">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Hasil Try Out UP PPG</h2>
+                <p id="resultStatusMsg" class="text-sm font-medium text-emerald-700 mt-1">Ujian telah selesai dilaksanakan</p>
+
+                <!-- Pesan Motivasi -->
+                <div class="mt-4 inline-block px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200 text-emerald-900 font-semibold text-sm sm:text-base">
+                    “Alhamdulillah, terus semangat belajar dan tingkatkan ibadahmu 😊”
+                </div>
+
+                <!-- Grid Info Peserta & Nilai -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium mb-1">Nama Peserta</div>
+                        <div id="resName" class="font-bold text-slate-900 text-sm truncate">-</div>
+                    </div>
+                    <div class="bg-emerald-600 text-white rounded-2xl p-4 shadow-md">
+                        <div class="text-xs text-emerald-100 font-medium mb-1">Nilai Akhir</div>
+                        <div id="resScore" class="font-extrabold text-2xl sm:text-3xl">0</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium mb-1">Jumlah Benar</div>
+                        <div id="resCorrect" class="font-bold text-emerald-700 text-lg sm:text-xl">0 / 50</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                        <div class="text-xs text-slate-500 font-medium mb-1">Waktu Selesai</div>
+                        <div id="resTime" class="font-bold text-slate-800 text-xs sm:text-sm">-</div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    <button onclick="toggleReviewSection()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md flex items-center gap-2 transition">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>Lihat Detail Jawaban & Pembahasan</span>
+                    </button>
+                    <button onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Kembali ke Beranda</span>
+                    </button>
+                </div>
+                <p id="syncStatusText" class="text-[11px] text-slate-500 mt-4 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+                    <span>Data tersimpan secara lokal di perangkat ini.</span>
+                </p>
+            </div>
+
+            <!-- Detail Jawaban Peserta -->
+            <div id="reviewSection" class="hidden space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="font-bold text-lg text-slate-900">Detail Jawaban & Pembahasan</h3>
+                    <span class="text-xs font-semibold text-slate-500">Skor: 2 Poin / Jawaban Benar</span>
+                </div>
+                <div id="reviewList" class="space-y-4"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 4: LOGIN GURU
+    =========================================== -->
+    <section id="pageTeacherLogin" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-emerald-100">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="showPage('pageLogin')" class="text-slate-500 hover:text-slate-800 text-sm font-medium flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali
+                </button>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Area Guru</span>
+            </div>
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 to-blue-700 text-white flex items-center justify-center text-2xl shadow-lg mb-3">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Login Khusus Guru</h2>
+                <p class="text-xs text-slate-500 mt-1">Masukkan password untuk melihat rekap nilai & spreadsheet</p>
+            </div>
+            <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Password Guru</label>
+                    <input type="password" id="teacherPassInput" required placeholder="Masukkan password (default: 12345)"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition">
+                    Masuk Dashboard Guru
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         HALAMAN 5: DASHBOARD GURU
+    =========================================== -->
+    <section id="pageTeacherDashboard" class="hidden min-h-screen p-4 sm:p-6">
+        <div class="max-w-6xl mx-auto space-y-6">
+            <!-- Header Dashboard -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-blue-700 text-white flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Hasil Ujian Guru</h2>
+                        <p class="text-xs text-slate-500">Try Out UP PPG Al-Qur'an Hadis</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportToCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-file-csv"></i> Unduh CSV (Excel)
+                    </button>
+                    <button onclick="exportToPDF()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+                    </button>
+                    <button onclick="showPage('pageLogin')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pengaturan Password & Integrasi Spreadsheet -->
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-key text-amber-500"></i> Ubah Password Guru
+                    </h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="newTeacherPass" placeholder="Password baru..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button onclick="updateTeacherPassword()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900 transition">Simpan</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-sm text-slate-900 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-table text-emerald-600"></i> URL Webhook Google Spreadsheet (Apps Script)
+                    </h3>
+                    <p class="text-[11px] text-slate-500 mb-2">Opsional: Tempelkan URL Web App Google Apps Script agar hasil otomatis terkirim ke Spreadsheet.</p>
+                    <div class="flex gap-2">
+                        <input type="url" id="sheetWebhookUrl" placeholder="https://script.google.com/macros/s/..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button onclick="saveWebhookUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Simpan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Hasil Peserta -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-slate-900 text-sm">Daftar Nilai Peserta Tersimpan</h3>
+                    <button onclick="clearAllResults()" class="text-xs text-rose-600 hover:underline font-medium">
+                        <i class="fa-regular fa-trash-can mr-1"></i> Hapus Semua Data
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="px-4 py-3 font-bold">No</th>
+                                <th class="px-4 py-3 font-bold">Nama Peserta</th>
+                                <th class="px-4 py-3 font-bold text-center">Benar</th>
+                                <th class="px-4 py-3 font-bold text-center">Nilai</th>
+                                <th class="px-4 py-3 font-bold text-center">Pelanggaran</th>
+                                <th class="px-4 py-3 font-bold">Status</th>
+                                <th class="px-4 py-3 font-bold">Waktu Selesai</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         JAVASCRIPT LOGIC & BANK SOAL (50 SOAL)
+    =========================================== -->
+    <script>
+        // BANK SOAL LENGKAP 50 SOAL (Dari Dokumen Soal_UP_PPG_Quran_Hadis_2025.docx)
+        const questions = [
+            {
+                id: 1,
+                topic: "Konsep Dasar Ulum al-Qur'an (KL-PPG 2)",
+                text: "Pada pembelajaran Al-Qur'an Hadis, guru menyajikan materi tentang pengertian Al-Qur'an, wahyu, ilham, dan ta'lim beserta perbedaan karakteristik masing-masing. Agar pembelajaran mampu mengembangkan keimanan, ketakwaan, dan akhlak mulia peserta didik, rumusan tujuan pembelajaran ranah sikap yang paling sesuai dengan indikator tujuan tersebut adalah...",
+                options: [
+                    "A. Melalui diskusi kelompok, peserta didik mampu membandingkan pengertian wahyu dan ilham dengan benar.",
+                    "B. Setelah mengkaji materi, peserta didik dapat membuat peta konsep perbedaan Al-Qur'an dan ta'lim secara rapi.",
+                    "C. Melalui penelaahan materi pengertian Al-Qur'an dan wahyu, peserta didik dapat menunjukkan sikap meyakini kebenaran Al-Qur'an sebagai firman Allah dan membiasakan perilaku jujur dalam kehidupan sehari-hari.",
+                    "D. Peserta didik dapat menghafal definisi wahyu, ilham, dan ta'lim menurut para ulama dengan tepat.",
+                    "E. Setelah membaca teks, peserta didik mampu mengidentifikasi macam-macam cara turunnya wahyu kepada Nabi Muhammad saw."
+                ],
+                answer: "C",
+                explanation: "Ranah sikap (afektif) berfokus pada internalisasi nilai keimanan, ketakwaan, dan akhlak mulia, bukan sekadar menghafal atau membandingkan konsep kognitif."
+            },
+            {
+                id: 2,
+                topic: "Konsep Dasar Ulum al-Hadis (KL-PPG 2)",
+                text: "Guru menyampaikan pernyataan bahwa pemahaman tentang Ulum al-Hadis sangat penting untuk menjaga kemurnian ajaran Islam dari berbagai pemalsuan dan kesalahan periwayatan. Rumusan tujuan pembelajaran ranah pengetahuan yang paling sesuai agar peserta didik mampu berpikir kritis adalah...",
+                options: [
+                    "A. Peserta didik mampu menyebutkan nama-nama kitab hadis yang termasuk dalam Kutubus Sittah secara berurutan.",
+                    "B. Peserta didik mampu menghafalkan pengertian hadis secara bahasa dan istilah menurut ulama muhaddisin.",
+                    "C. Peserta didik mampu menganalisis urgensi dan fungsi cabang-cabang Ulum al-Hadis dalam menyeleksi keotentikan sebuah riwayat hadis di era informasi digital.",
+                    "D. Peserta didik mampu menyalin struktur sanad dan matan dari satu hadis pendek ke dalam buku catatan.",
+                    "E. Peserta didik mampu menunjukkan sikap hormat kepada para ulama hadis yang telah mengumpulkan hadis."
+                ],
+                answer: "C",
+                explanation: "Kemampuan berpikir kritis (HOTS) ditunjukkan oleh kata kerja operasional seperti menganalisis (C4), bukan sekadar menyebutkan atau menghafal."
+            },
+            {
+                id: 3,
+                topic: "Analisis Keotentikan Hadis (KL-PPG 2)",
+                text: "Materi sejarah pertumbuhan dan penghimpunan hadis menunjukkan bahwa kodifikasi hadis dilakukan secara kolaboratif oleh para ulama lintas generasi dan wilayah demi menjaga khazanah Islam. Rumusan tujuan pembelajaran ranah keterampilan yang paling sesuai untuk menumbuhkan semangat gotong royong peserta didik adalah...",
+                options: [
+                    "A. Peserta didik mampu menjelaskan perbedaan proses penulisan hadis pada masa Nabi dan masa Tabi'in.",
+                    "B. Secara berkelompok, peserta didik mampu menyusun dan mempresentasikan linimasa (timeline) sejarah penghimpunan hadis melalui kerja sama pembagian peran yang adil.",
+                    "C. Peserta didik mampu menulis ulang biografi Imam Bukhari dan Imam Muslim secara mandiri di rumah.",
+                    "D. Peserta didik mampu menilai sikap disiplin para perawi hadis dalam mencari riwayat ke berbagai negeri.",
+                    "E. Peserta didik mampu mengidentifikasi faktor-faktor yang mendorong Khalifah Umar bin Abdul Aziz memerintahkan pembukuan hadis."
+                ],
+                answer: "B",
+                explanation: "Ranah keterampilan (psikomotorik) yang menumbuhkan gotong royong diwujudkan dalam proyek kolaboratif dengan pembagian peran nyata."
+            },
+            {
+                id: 4,
+                topic: "Kajian Tafsir al-Qur'an (KL-PPG 2)",
+                text: "Dalam sebuah kasus pengembangan materi tentang metode tafsir tematik (maudhu'i), guru ingin mengangkat tema-tema keislaman yang bersentuhan dengan budaya lokal masyarakat setempat. Rumusan indikator tujuan pembelajaran ranah sikap yang paling sesuai agar peserta didik memiliki sikap penerimaan terhadap tradisi adalah...",
+                options: [
+                    "A. Peserta didik dapat menjelaskan langkah-langkah metode tafsir maudhu'i menurut al-Farmawi.",
+                    "B. Peserta didik dapat merangkum penafsiran ayat tentang tradisi lokal dari dua kitab tafsir.",
+                    "C. Peserta didik menunjukkan sikap menghargai dan menerima kearifan lokal yang selaras dengan nilai-nilai Al-Qur'an melalui kajian tafsir tematik.",
+                    "D. Peserta didik dapat membandingkan keunggulan tafsir tahlili dan tafsir maudhu'i secara objektif.",
+                    "E. Peserta didik mampu mempresentasikan hasil kajian ayat tentang persaudaraan di depan kelas."
+                ],
+                answer: "C",
+                explanation: "Indikator sikap penerimaan terhadap tradisi menekankan penghargaan dan penerimaan terhadap kearifan lokal yang tidak bertentangan dengan ajaran agama."
+            },
+            {
+                id: 5,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 2)",
+                text: "Guru menyajikan deskripsi materi tentang konsep tawassuth (moderat/jalan tengah) dalam Al-Qur'an dan hadis yang relevan untuk menjawab tantangan radikalisme dan liberalisme di era modern. Rumusan indikator tujuan pembelajaran ranah pengetahuan yang paling sesuai agar peserta didik memiliki kemampuan berpikir dinamis dan inovatif adalah...",
+                options: [
+                    "A. Peserta didik dapat menyebutkan tiga dalil Al-Qur'an tentang umat yang pertengahan (ummatan wasathan).",
+                    "B. Peserta didik dapat mengartikan kata tawassuth secara etimologis dan terminologis.",
+                    "C. Peserta didik dapat merancang gagasan solutif dalam menyikapi perbedaan paham keagamaan di media sosial berdasarkan prinsip tawassuth.",
+                    "D. Peserta didik dapat menyalin kisah moderasi beragama pada masa Rasulullah saw. dari buku teks.",
+                    "E. Peserta didik dapat membedakan antara sikap tawassuth dan sikap ekstrem secara umum."
+                ],
+                answer: "C",
+                explanation: "Kemampuan berpikir dinamis dan inovatif tercermin dari kemampuan merancang gagasan atau solusi baru (C6/C4) terhadap persoalan aktual."
+            },
+            {
+                id: 6,
+                topic: "Konsep Dasar Ulum al-Qur'an (KL-PPG 3)",
+                text: "Seorang guru merencanakan pembelajaran materi nuzul al-Qur'an dengan pendekatan Problem Based Learning (PBL). Guru memaparkan permasalahan mengenai munculnya keraguan sebagian remaja terhadap proses turunnya Al-Qur'an secara berangsur-angsur dibandingkan kitab samawi lain. Analisis materi ajar tahapan turunnya Al-Qur'an berdasarkan struktur keilmuan yang tepat dalam perencanaan tersebut adalah...",
+                options: [
+                    "A. Hanya berfokus pada hafalan tanggal dan bulan turunnya wahyu pertama di Gua Hira.",
+                    "B. Menguraikan tahapan turunnya Al-Qur'an (Lauhul Mahfuzh, Baitul Izzah, dan kepada Nabi Muhammad saw.) serta mengaitkannya dengan hikmah tadarruj (bertahap) bagi kebutuhan umat.",
+                    "C. Menjelaskan sejarah percetakan mushaf Al-Qur'an modern di Madinah dan Indonesia.",
+                    "D. Membahas biografi malaikat Jibril secara mendalam tanpa mengaitkannya dengan proses pewahyuan.",
+                    "E. Menugaskan siswa mencari video lagu-lagu religi yang bertemakan malam Nuzulul Qur'an."
+                ],
+                answer: "B",
+                explanation: "Analisis struktur keilmuan nuzul al-Qur'an harus mencakup tahapan pewahyuan sekaligus hikmah pedagogis/sosiologis turunnya secara berangsur-angsur."
+            },
+            {
+                id: 7,
+                topic: "Konsep Dasar Ulum al-Hadis (KL-PPG 3)",
+                text: "Dalam pelaksanaan pembelajaran materi hadis dha'if menggunakan pendekatan Project Based Learning (PjBL), guru meminta peserta didik membuat infografis panduan memilah hadis yang beredar di grup WhatsApp. Analisis materi ajar kriteria hadis dha'if berdasarkan struktur keilmuan yang tepat adalah...",
+                options: [
+                    "A. Semua hadis dha'if mutlak palsu dan sama sekali tidak boleh diketahui oleh umat Islam.",
+                    "B. Hadis dha'if hanya terjadi karena kesalahan penulisan harakat oleh percetakan masa kini.",
+                    "C. Menjelaskan kriteria kelemahan hadis dari aspek sanad (seperti terputusnya sanad) dan matan serta membedakan antara hadis dha'if dan hadis maudhu' (palsu).",
+                    "D. Mengajarkan bahwa hadis dha'if dapat dijadikan hujjah utama dalam menetapkan hukum akidah.",
+                    "E. Meminta peserta didik menghapus seluruh pesan keagamaan di media sosial tanpa verifikasi."
+                ],
+                answer: "C",
+                explanation: "Secara struktur keilmuan Ulum al-Hadis, kriteria hadis dha'if harus dilihat dari sanad dan matan serta dibedakan secara proporsional dari hadis maudhu'."
+            },
+            {
+                id: 8,
+                topic: "Analisis Keotentikan Hadis (KL-PPG 3)",
+                text: "Seorang guru melakukan evaluasi pembelajaran materi keotentikan hadis dengan pendekatan Differentiated Based Learning (DBL). Peserta didik memiliki keragaman tingkat pemahaman dalam membedakan hadis shahih, hasan, dan dha'if. Penguraian materi ajar macam-macam hadis dalam evaluasi yang sesuai dengan karakteristik peserta didik adalah...",
+                options: [
+                    "A. Memberikan satu soal esai rumit yang sama kepada seluruh siswa tanpa memperhatikan kesiapan belajar.",
+                    "B. Menguji hafalan definisi hadis secara lisan satu per satu dengan standar waktu yang kaku.",
+                    "C. Menyusun instrumen evaluasi berjenjang yang menguji penguasaan klasifikasi hadis shahih, hasan, dan dha'if dari aspek syarat diterimanya hadis sesuai profil kesiapan siswa.",
+                    "D. Menghapus materi hadis hasan dari evaluasi agar soal menjadi lebih mudah.",
+                    "E. Menilai peserta didik semata-mata berdasarkan kerapian tulisan Arab dalam lembar jawaban."
+                ],
+                answer: "C",
+                explanation: "Pendekatan DBL menuntut penyesuaian tingkat kesulitan dan bentuk evaluasi dengan tetap mempertahankan substansi keilmuan macam-macam hadis."
+            },
+            {
+                id: 9,
+                topic: "Kajian Tafsir al-Qur'an (KL-PPG 3)",
+                text: "Dalam praktik pedagogi perencanaan pembelajaran berbasis TPACK pada materi kajian tafsir al-Qur'an, guru ingin membelajarkan metode tafsir tematik (maudhu'i) secara logis. Alur materi ajar yang paling tepat untuk merencanakan tujuan pembelajaran sesuai karakteristik peserta didik adalah...",
+                options: [
+                    "A. Langsung menugaskan siswa membuat kesimpulan tafsir baru tanpa mengenalkan ayat-ayat terkait.",
+                    "B. Menetapkan tema → menghimpun ayat relevan → menyusun kronologi dan asbabun nuzul → mengkaji korelasi ayat dengan aplikasi tafsir digital → merumuskan kesimpulan utuh.",
+                    "C. Membaca seluruh kitab tafsir klasik secara berurutan dari surat Al-Fatihah hingga An-Nas.",
+                    "D. Menghafalkan biografi mufasir terlebih dahulu selama empat pertemuan tanpa menyentuh ayat.",
+                    "E. Menggunakan media video hiburan terlebih dahulu baru memilih tema secara acak dari internet."
+                ],
+                answer: "B",
+                explanation: "Alur logis tafsir tematik (maudhu'i) yang dipadukan dengan teknologi (TPACK) mengikuti langkah sistematis penetapan tema hingga perumusan kesimpulan."
+            },
+            {
+                id: 10,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 3)",
+                text: "Pada pelaksanaan pembelajaran materi konsep tawassuth dengan pendekatan Deep Learning (DL), guru mendorong siswa memahami makna secara bermakna (meaningful), berkesadaran (mindful), dan menggembirakan (joyful). Alur materi ajar yang logis adalah...",
+                options: [
+                    "A. Definisi singkat → ceramah satu arah → ulangan pilihan ganda → selesai.",
+                    "B. Eksplorasi dalil Al-Qur'an dan hadis → analisis studi kasus sikap ekstrem di masyarakat → refleksi nilai moderasi diri → simulasi penyelesaian konflik secara moderat.",
+                    "C. Menyuruh siswa menghafal definisi tawassuth tanpa diberi contoh nyata.",
+                    "D. Membahas konflik politik internasional yang tidak relevan dengan kehidupan siswa.",
+                    "E. Memberikan tugas merangkum tiga bab buku teks secara individu tanpa diskusi."
+                ],
+                answer: "B",
+                explanation: "Pendekatan Deep Learning menekankan pemahaman mendalam melalui eksplorasi, analisis kasus kontekstual, refleksi, dan aplikasi nyata."
+            },
+            {
+                id: 11,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 3)",
+                text: "Seorang guru menerapkan model pelayanan bimbingan konseling dalam mengevaluasi pembelajaran materi hermeneutika dalam kajian Al-Qur'an, karena sebagian siswa merasa cemas dan bingung antara pendekatan klasik dan kontemporer. Alur materi ajar yang logis dalam evaluasi tersebut adalah...",
+                options: [
+                    "A. Menyalahkan siswa yang bertanya kritis dan menutup ruang diskusi.",
+                    "B. Mengidentifikasi miskonsepsi dan kecemasan siswa → mengklarifikasi batasan teks, konteks, dan kontekstualisasi secara proporsional → memandu refleksi pemahaman yang menenangkan.",
+                    "C. Langsung memberikan nilai rendah bagi siswa yang belum memahami istilah hermeneutika.",
+                    "D. Mengganti seluruh materi Al-Qur'an Hadis dengan materi bimbingan karier.",
+                    "E. Membiarkan siswa menafsirkan Al-Qur'an sesuka hati tanpa kaidah keilmuan."
+                ],
+                answer: "B",
+                explanation: "Pendekatan konseling dalam evaluasi mengintegrasikan klarifikasi keilmuan yang proporsional dengan pendampingan psikologis agar siswa tidak mengalami kebingungan."
+            },
+            {
+                id: 12,
+                topic: "Pendidikan Nilai & Karakter P5 (KL-PPG 3)",
+                text: "Dalam perencanaan program Penguatan Profil Pelajar Pancasila (P5) yang terintegrasi dengan mata pelajaran Al-Qur'an Hadis, guru merencanakan pengembangan materi ajar agar selaras dengan karakteristik siswa. Langkah pengembangan materi yang paling tepat adalah...",
+                options: [
+                    "A. Memisahkan sama sekali nilai-nilai P5 dari teks Al-Qur'an dan Hadis.",
+                    "B. Menghubungkan ayat-ayat tentang amanah, gotong royong, dan nalar kritis dengan proyek nyata pemecahan masalah di lingkungan madrasah.",
+                    "C. Menugaskan siswa menghafal seluruh dimensi P5 tanpa praktik lapangan.",
+                    "D. Mengambil modul proyek dari jenjang pendidikan lain tanpa melakukan adaptasi.",
+                    "E. Fokus hanya pada hasil akhir pameran proyek tanpa memperhatikan proses belajar."
+                ],
+                answer: "B",
+                explanation: "Pengembangan materi ajar P5 harus mengontekstualisasikan nilai-nilai Al-Qur'an Hadis ke dalam proyek nyata yang relevan dengan peserta didik."
+            },
+            {
+                id: 13,
+                topic: "Pendidikan Nilai & Karakter PPRA (KL-PPG 3)",
+                text: "Pada pelaksanaan program Penguatan Profil Pelajar Rahmatan lil 'Alamin (PPRA), guru ingin mengembangkan materi ajar tentang nilai tasamuh (toleransi) dan qudwah (keteladanan). Pengembangan materi ajar yang tepat saat pelaksanaan pembelajaran adalah...",
+                options: [
+                    "A. Hanya menceritakan sejarah masa lalu tanpa mengaitkannya dengan perilaku sehari-hari di kelas.",
+                    "B. Menyajikan kisah teladan Rasulullah saw. dalam bermasyarakat majemuk (Piagam Madinah) dan memfasilitasi dialog antar-siswa tentang praktik toleransi di lingkungan sekitar.",
+                    "C. Menghindari pembahasan keberagaman karena dianggap terlalu sensitif.",
+                    "D. Membatasi aktivitas siswa hanya pada pengerjaan lembar kerja individu.",
+                    "E. Menekankan perbedaan agama sebagai penghalang dalam bekerja sama di bidang sosial."
+                ],
+                answer: "B",
+                explanation: "Nilai PPRA seperti tasamuh dan qudwah dikembangkan secara nyata melalui teladan historis kenabian dan dialog/praktik kontekstual."
+            },
+            {
+                id: 14,
+                topic: "Moderasi Beragama / Wasathiyyah (KL-PPG 3)",
+                text: "Di masyarakat ditemukan praktik keberagamaan yang cenderung kaku dan mudah menyalahkan kelompok berbeda. Dalam mengevaluasi tujuan pembelajaran materi Islam sebagai agama moderat (wasathiyyah), pengembangan materi ajar yang paling tepat adalah...",
+                options: [
+                    "A. Menyusun kasus evaluasi berbasis dilema sosial agar siswa mampu menerapkan prinsip i'tidal (adil) dan tawassuth dalam menyikapi perbedaan praktik ibadah furu'iyyah.",
+                    "B. Menyuruh siswa menghafal nama-nama organisasi masyarakat di Indonesia.",
+                    "C. Memberikan soal benar-salah tentang definisi moderasi beragama secara tekstual.",
+                    "D. Menilai kelompok mana yang paling benar secara mutlak dalam masalah khilafiyah.",
+                    "E. Mengabaikan fenomena intoleransi di masyarakat dalam penyusunan soal."
+                ],
+                answer: "A",
+                explanation: "Evaluasi materi wasathiyyah sebaiknya berbasis dilema sosial kontekstual agar siswa mampu menerapkan sikap adil dan moderat secara nyata."
+            },
+            {
+                id: 15,
+                topic: "Urgensi Moderasi Beragama (KL-PPG 3)",
+                text: "Seorang guru menyusun alur materi ajar tentang urgensi Islam sebagai agama moderat dengan alasan utama menjaga persatuan bangsa. Penilaian yang paling komprehensif terhadap pengembangan materi ajar tersebut adalah...",
+                options: [
+                    "A. Kurang tepat karena moderasi beragama hanya berkaitan dengan ibadah ritual individu.",
+                    "B. Sangat tepat karena memadukan landasan normatif Al-Qur'an (ummatan wasathan), realitas kebinekaan Indonesia, serta urgensi merawat kerukunan dan keutuhan bangsa.",
+                    "C. Tidak perlu diajarkan kepada siswa madrasah karena seluruh siswanya beragama Islam.",
+                    "D. Cukup disampaikan sebagai materi tambahan tanpa perlu dievaluasi.",
+                    "E. Harus diganti dengan kajian politik praktis agar lebih menarik minat siswa."
+                ],
+                answer: "B",
+                explanation: "Penilaian komprehensif melihat keterpaduan antara dalil normatif, konteks kebinekaan, dan urgensi praksis bagi kehidupan berbangsa."
+            },
+            {
+                id: 16,
+                topic: "Konsep Dasar Ulum al-Qur'an (KL-PPG 4)",
+                text: "Guru akan mengajarkan materi konsep ayat dan surat Makkiyah dan Madaniyah dengan pendekatan Problem Based Learning (PBL). Rancangan pembelajaran yang paling terstruktur dan sesuai dengan materi tersebut adalah...",
+                options: [
+                    "A. Guru membacakan daftar nama surat Makkiyah dan Madaniyah, lalu siswa menyalinnya di buku.",
+                    "B. Guru menyajikan kasus perbedaan karakteristik ayat tentang akidah dan hukum muamalah → siswa menyelidiki ciri Makkiyah-Madaniyah → merumuskan solusi klasifikasi → mempresentasikan hasil.",
+                    "C. Siswa menonton film dokumenter sejarah Islam selama dua jam tanpa panduan tugas.",
+                    "D. Guru langsung memberikan ulangan harian sebelum menjelaskan materi.",
+                    "E. Siswa diminta menghafal jumlah ayat seluruh surat Makkiyah."
+                ],
+                answer: "B",
+                explanation: "Sintaks PBL dimulai dari orientasi masalah, penyelidikan/pengumpulan data, pengembangan hasil, dan presentasi/evaluasi."
+            },
+            {
+                id: 17,
+                topic: "Konsep Dasar Ulum al-Hadis (KL-PPG 4)",
+                text: "Pada pembelajaran materi perbedaan Al-Qur'an, Hadis Nabawi, dan Hadis Qudsi, guru ingin menerapkan PBL sesuai dengan pengetahuan pedagogik. Rancangan pembelajaran yang tepat adalah...",
+                options: [
+                    "A. Menggunakan ceramah penuh selama 90 menit agar materi cepat selesai.",
+                    "B. Memfasilitasi siswa bekerja dalam kelompok kecil untuk membandingkan tiga contoh teks (ayat, hadis qudsi, hadis nabawi) guna menemukan perbedaan lafaz dan makna melalui bimbingan pertanyaan pemantik.",
+                    "C. Menugaskan siswa membaca buku di perpustakaan tanpa ada umpan balik dari guru.",
+                    "D. Meminta siswa mencari jawaban sendiri di internet tanpa verifikasi sumber.",
+                    "E. Menghukum siswa yang salah dalam membedakan hadis qudsi dan nabawi."
+                ],
+                answer: "B",
+                explanation: "Pengetahuan pedagogik dalam PBL menekankan peran guru sebagai fasilitator yang menggunakan pertanyaan pemantik dan diskusi kelompok."
+            },
+            {
+                id: 18,
+                topic: "Analisis Keotentikan Hadis (KL-PPG 4)",
+                text: "Seorang guru mengajarkan materi Metode Takhrij Hadis dengan pendekatan PBL yang mengintegrasikan pengetahuan teknologi (TK). Rancangan pembelajaran yang paling tepat adalah...",
+                options: [
+                    "A. Menugaskan siswa mencari hadis hanya menggunakan kitab Al-Mu'jam al-Mufahras cetak yang jumlahnya sangat terbatas.",
+                    "B. Menyajikan potongan teks hadis populer di media sosial yang belum jelas sumbernya, lalu membimbing siswa melakukan takhrij menggunakan aplikasi digital terpercaya seperti Shamela atau Ensiklopedia Hadis Lidwa.",
+                    "C. Melarang siswa menggunakan gawai atau komputer sama sekali selama pembelajaran.",
+                    "D. Meminta siswa menebak kualitas hadis berdasarkan panjang atau pendeknya teks.",
+                    "E. Menyuruh siswa menyalin hasil takhrij dari blog anonim tanpa mengecek sanadnya."
+                ],
+                answer: "B",
+                explanation: "Integrasi pengetahuan teknologi dalam PBL takhrij hadis diwujudkan melalui pemanfaatan software/aplikasi hadis terpercaya untuk memverifikasi masalah nyata."
+            },
+            {
+                id: 19,
+                topic: "Kajian Tafsir al-Qur'an (KL-PPG 4)",
+                text: "Dalam pembelajaran materi Metode Tafsir Kontekstual, guru ingin merancang pembelajaran berbasis perbedaan individu (diferensiasi) sesuai dengan materi pembelajaran. Pilihan rancangan yang paling tepat adalah...",
+                options: [
+                    "A. Menyediakan pilihan sumber belajar berupa teks tafsir, infografis kontekstualisasi ayat, dan rekaman podcast kajian tafsir sehingga siswa dapat memahami metode kontekstual sesuai gaya belajarnya.",
+                    "B. Mewajibkan seluruh siswa membaca kitab tafsir berbahasa Arab gundul tanpa terjemahan.",
+                    "C. Memberikan tugas membuat makalah 10 halaman yang sama kepada semua siswa.",
+                    "D. Menilai siswa hanya dari kecepatan mereka menjawab kuis secara lisan.",
+                    "E. Memisahkan siswa yang lambat belajar ke luar kelas selama jam pelajaran."
+                ],
+                answer: "A",
+                explanation: "Diferensiasi konten mengakomodasi keragaman gaya belajar peserta didik melalui penyediaan ragam media belajar."
+            },
+            {
+                id: 20,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 4)",
+                text: "Pada materi Konsep Tasamuh (toleransi) dalam Al-Qur'an dan Hadis, guru menerapkan pembelajaran berbasis perbedaan individu sesuai dengan pengetahuan pedagogik. Rancangan yang tepat adalah...",
+                options: [
+                    "A. Mengelompokkan siswa secara homogen berdasarkan tingkat ekonomi keluarga.",
+                    "B. Melakukan asesmen diagnostik awal untuk memetakan kesiapan siswa, lalu memberikan pendampingan (scaffolding) berbeda saat diskusi studi kasus toleransi.",
+                    "C. Menyampaikan materi dengan kecepatan tinggi tanpa memeriksa pemahaman siswa.",
+                    "D. Hanya memberi perhatian kepada siswa yang aktif mengangkat tangan di barisan depan.",
+                    "E. Menghapus kegiatan diskusi agar suasana kelas selalu sunyi."
+                ],
+                answer: "B",
+                explanation: "Pengetahuan pedagogik dalam pembelajaran berdiferensiasi menuntut pemetaan awal dan pemberian scaffolding yang sesuai kebutuhan."
+            },
+            {
+                id: 21,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 4)",
+                text: "Untuk membelajarkan materi Konsep Tawazun (keseimbangan) dengan pendekatan berbasis perbedaan individu sesuai pengetahuan teknologi, rancangan pembelajaran yang paling tepat adalah...",
+                options: [
+                    "A. Menggunakan satu tayangan slide penuh teks tanpa gambar atau interaksi.",
+                    "B. Memanfaatkan platform LMS adaptif yang menyajikan konten, kuis, dan pilihan produk tugas (poster digital, video pendek, atau esai) tentang penerapan tawazun sesuai minat siswa.",
+                    "C. Mewajibkan seluruh siswa membuat video menggunakan perangkat kamera profesional yang mahal.",
+                    "D. Mengirimkan file PDF 100 halaman ke grup kelas tanpa instruksi yang jelas.",
+                    "E. Menonaktifkan akses internet madrasah selama jam pelajaran berlangsung."
+                ],
+                answer: "B",
+                explanation: "Pemanfaatan teknologi dalam diferensiasi memberikan fleksibilitas pilihan produk dan akses konten adaptif melalui LMS."
+            },
+            {
+                id: 22,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 4)",
+                text: "Guru menerapkan pembelajaran mendalam (Deep Learning) pada materi Pendekatan Semantik dalam kajian Al-Qur'an untuk mengembangkan kemampuan berpikir kritis (critical thinking). Rancangan pembelajaran yang paling tepat adalah...",
+                options: [
+                    "A. Meminta siswa menghafal pengertian semantik dari kamus besar.",
+                    "B. Membimbing siswa menelusuri pergeseran makna suatu kata kunci (seperti jihad atau qalb) dalam Al-Qur'an dari masa pra-Islam hingga turunnya wahyu, lalu mendiskusikan implikasinya terhadap pemahaman modern.",
+                    "C. Menyampaikan kesimpulan makna kata secara mutlak tanpa memberi ruang analisis.",
+                    "D. Menugaskan siswa mewarnai kaligrafi kata kunci tersebut di kertas gambar.",
+                    "E. Mengadakan perlombaan membaca cepat arti kata dalam Al-Qur'an."
+                ],
+                answer: "B",
+                explanation: "Berpikir kritis dalam pembelajaran semantik dikembangkan melalui analisis historis-linguistik terhadap perubahan makna kata kunci."
+            },
+            {
+                id: 23,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 4)",
+                text: "Dalam pembelajaran materi Wawasan Kebangsaan dalam Perspektif Al-Qur'an dan Hadis, guru menerapkan Deep Learning berdasarkan pengetahuan pedagogik untuk menumbuhkan kreativitas (creativity). Rancangan yang tepat adalah...",
+                options: [
+                    "A. Siswa menyalin teks Pancasila dan ayat Al-Qur'an di buku tulis.",
+                    "B. Guru menantang siswa merancang kampanye kreatif bertema cinta tanah air berbasis nilai Al-Qur'an (hubbul wathan) yang dapat diterapkan di lingkungan sekolah.",
+                    "C. Guru menceritakan sejarah kemerdekaan selama satu jam penuh.",
+                    "D. Siswa mengerjakan soal pilihan ganda tentang pasal-pasal UUD 1945.",
+                    "E. Guru melarang siswa menyampaikan ide-ide baru yang berbeda dari buku teks."
+                ],
+                answer: "B",
+                explanation: "Kreativitas siswa tumbuh ketika diberi tantangan merancang produk atau kampanye orisinal yang bermakna."
+            },
+            {
+                id: 24,
+                topic: "Pendidikan Karakter dalam Al-Qur'an Hadis (KL-PPG 4)",
+                text: "Guru merancang pembelajaran mendalam materi Pengertian Pendidikan Karakter dengan memadukan pengetahuan teknologi untuk mengembangkan kemampuan kolaborasi atau komunikasi siswa. Rancangan yang paling tepat adalah...",
+                options: [
+                    "A. Siswa mengetik rangkuman materi secara individu di komputer masing-masing.",
+                    "B. Siswa berkolaborasi secara daring menggunakan papan tulis digital (seperti Padlet atau Canva) untuk menyusun dan mempresentasikan proyek penguatan karakter mulia berbasis hadis.",
+                    "C. Guru memutar rekaman suara sendiri tanpa ada interaksi dari siswa.",
+                    "D. Siswa mengunduh makalah dari internet dan langsung mencetaknya.",
+                    "E. Guru melarang diskusi daring maupun luring."
+                ],
+                answer: "B",
+                explanation: "Kolaborasi dan komunikasi berbasis teknologi difasilitasi dengan alat kerja sama digital seperti Padlet, Miro, atau Canva."
+            },
+            {
+                id: 25,
+                topic: "Moderasi Beragama / Wasathiyyah (KL-PPG 4)",
+                text: "Pada materi Kajian Historis Moderasi Beragama di Indonesia, guru merancang pembelajaran berbasis kesatuan teknologi, materi, dan pedagogi (TPACK) untuk mengembangkan kemampuan adaptif peserta didik. Rancangan yang paling tepat adalah...",
+                options: [
+                    "A. Menggunakan peta interaktif digital untuk melacak sejarah masuknya Islam damai di Nusantara melalui diskusi berbasis inkuiri agar siswa mampu beradaptasi dengan masyarakat majemuk.",
+                    "B. Membacakan buku sejarah cetak dengan suara keras di depan kelas.",
+                    "C. Menugaskan siswa menghafal seluruh tahun berdirinya kerajaan Islam.",
+                    "D. Menayangkan film aksi tanpa kaitan dengan sejarah moderasi beragama.",
+                    "E. Menggunakan aplikasi kuis semata tanpa ada pembahasan substansi sejarah."
+                ],
+                answer: "A",
+                explanation: "TPACK memadukan teknologi (peta interaktif), materi (sejarah Islam moderat Nusantara), dan pedagogi (inkuiri)."
+            },
+            {
+                id: 26,
+                topic: "Konsep Dasar Ulum al-Qur'an (KL-PPG 5)",
+                text: "Seorang guru menyajikan materi Qashash dalam Al-Qur'an hanya dengan menyuruh siswa membaca teks terjemahan secara monoton sehingga siswa merasa bosan dan menganggap materi kurang relevan dengan perkembangan zaman. Strategi pembelajaran berpendekatan PBL yang tepat untuk menciptakan suasana belajar yang aman adalah...",
+                options: [
+                    "A. Menyuruh siswa menghafal seluruh nama nabi secara cepat dan menghukum yang lupa.",
+                    "B. Mengangkat masalah nyata remaja masa kini (seperti perundungan atau kejujuran), lalu memandu diskusi kelompok untuk menemukan nilai solusi dari kisah Al-Qur'an dalam suasana saling menghargai tanpa takut salah.",
+                    "C. Membiarkan siswa berdebat bebas tanpa aturan kelas.",
+                    "D. Menampilkan video kisah nabi tanpa mengaitkannya dengan kehidupan siswa.",
+                    "E. Memberikan tugas merangkum kisah sepanjang lima halaman di rumah."
+                ],
+                answer: "B",
+                explanation: "Suasana belajar yang aman dalam PBL tercipta ketika siswa bebas mengemukakan pendapat dan solusi berbasis kisah Al-Qur'an tanpa rasa takut dipermalukan."
+            },
+            {
+                id: 27,
+                topic: "Konsep Dasar Ulum al-Hadis (KL-PPG 5)",
+                text: "Materi pemahaman tentang struktur hadis (sanad, matan, rawi) sering disampaikan secara kaku sehingga terasa sulit bagi generasi digital. Strategi pembelajaran berpendekatan PjBL yang tepat untuk menciptakan suasana belajar yang nyaman adalah...",
+                options: [
+                    "A. Mewajibkan siswa menghafal silsilah sanad sepuluh halaman dalam satu hari.",
+                    "B. Membimbing siswa membuat proyek visual berupa bagan pohon sanad interaktif atau komik edukasi struktur hadis secara berkelompok dengan tempo kerja yang fleksibel dan menyenangkan.",
+                    "C. Menggunakan metode ceramah satu arah dengan papan tulis penuh tulisan Arab.",
+                    "D. Memberikan ulangan mendadak setiap kali pelajaran dimulai.",
+                    "E. Menyalahkan siswa secara terbuka jika keliru membedakan sanad dan matan."
+                ],
+                answer: "B",
+                explanation: "Suasana belajar yang nyaman dalam PjBL terwujud melalui proyek kreatif sesuai minat dan dukungan bimbingan yang tidak menekan."
+            },
+            {
+                id: 28,
+                topic: "Analisis Keotentikan Hadis (KL-PPG 5)",
+                text: "Penyajian materi Metode Takhrij Hadis selama ini terasa sangat teknis dan tidak menarik bagi siswa. Penggunaan strategi pembelajaran berpendekatan DBL (Differentiated Based Learning) untuk menciptakan suasana belajar yang membahagiakan adalah...",
+                options: [
+                    "A. Menyamakan seluruh tugas takhrij dengan tingkat kesulitan tertinggi bagi semua siswa.",
+                    "B. Memberikan kebebasan kepada siswa memilih cara menyajikan hasil penelusuran hadis (presentasi, infografis, atau video pendek) sesuai bakat dan gaya belajar sehingga siswa merasa antusias.",
+                    "C. Mengurangi waktu istirahat siswa untuk menyelesaikan tugas takhrij.",
+                    "D. Melarang siswa bekerja sama dengan teman sebangku.",
+                    "E. Hanya menilai kerapian catatan tangan tanpa mengapresiasi usaha siswa."
+                ],
+                answer: "B",
+                explanation: "Suasana belajar yang membahagiakan (joyful) lahir ketika siswa diberi pilihan yang menghargai keunikan dan bakat mereka."
+            },
+            {
+                id: 29,
+                topic: "Kajian Tafsir al-Qur'an (KL-PPG 5)",
+                text: "Seorang guru mengajarkan Metode Tafsir Kontemporer hanya dari buku terbitan lama yang kurang sesuai dengan perkembangan zaman. Model pembelajaran berpendekatan Deep Learning (DL) yang tepat untuk menciptakan proses belajar yang akomodatif adalah...",
+                options: [
+                    "A. Memaksa siswa menerima seluruh isi buku lama tanpa boleh mempertanyakannya.",
+                    "B. Mengkaji isu-isu aktual (seperti etika AI atau krisis iklim) dengan memadukan prinsip tafsir kontemporer secara terbuka dan mengakomodasi berbagai sudut pandang pertanyaan siswa.",
+                    "C. Menghindari pembahasan isu kontemporer karena dianggap tidak ada di buku lama.",
+                    "D. Memberikan soal hafalan definisi tokoh tafsir.",
+                    "E. Membatasi pertanyaan siswa hanya pada satu orang perwakilan."
+                ],
+                answer: "B",
+                explanation: "Proses belajar yang akomodatif menghargai keragaman perspektif dan pertanyaan siswa dalam mengkaji isu kontemporer."
+            },
+            {
+                id: 30,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 5)",
+                text: "Materi Konsep Tawassuth dalam Al-Qur'an dan Hadis disampaikan secara tekstual tanpa memanfaatkan media digital masa kini. Penggunaan model pembelajaran berpendekatan TPACK untuk menciptakan proses belajar yang adaptif adalah...",
+                options: [
+                    "A. Menggunakan media papan kapur seperti puluhan tahun lalu.",
+                    "B. Memadukan konten ayat moderasi dengan diskusi studi kasus toleransi digital melalui platform interaktif agar siswa adaptif terhadap dinamika komunikasi media sosial.",
+                    "C. Menyuruh siswa mencetak ratusan lembar artikel dari internet.",
+                    "D. Melarang siswa mengakses media berita terkini.",
+                    "E. Hanya menggunakan tayangan video tanpa adanya aktivitas berpikir kritis."
+                ],
+                answer: "B",
+                explanation: "Proses belajar yang adaptif membekali siswa menyesuaikan diri dengan tantangan zaman melalui integrasi TPACK."
+            },
+            {
+                id: 31,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 5)",
+                text: "Dalam penyajian materi Konsep Tawazun (keseimbangan dunia-akhirat), beberapa siswa mengalami kejenuhan dan stres akademik karena beban tugas. Model pembelajaran berbasis pelayanan bimbingan konseling yang tepat untuk menciptakan proses belajar yang progresif adalah...",
+                options: [
+                    "A. Menambah jumlah tugas agar siswa terbiasa bekerja di bawah tekanan.",
+                    "B. Mengintegrasikan sesi refleksi manajemen waktu dan keseimbangan hidup berbasis nilai tawazun sehingga siswa berkembang secara bertahap dan sehat mental.",
+                    "C. Mengabaikan kondisi psikologis siswa asalkan nilai ujian tinggi.",
+                    "D. Memarahi siswa yang tampak lelah di dalam kelas.",
+                    "E. Menghapus mata pelajaran Al-Qur'an Hadis dari jadwal."
+                ],
+                answer: "B",
+                explanation: "Model berbasis konseling mendorong kemajuan (progresif) belajar sekaligus menjaga keseimbangan mental dan akademik siswa."
+            },
+            {
+                id: 32,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 5)",
+                text: "Di sebuah kelas inklusi, guru menyajikan materi Pendekatan Semantik dalam Kajian Al-Qur'an dengan teks kecil dan penjelasan abstrak yang menyulitkan peserta didik berkebutuhan khusus (ABK). Pendekatan pembelajaran berbasis pelayanan ABK untuk menciptakan lingkungan belajar yang akomodatif adalah...",
+                options: [
+                    "A. Membiarkan siswa ABK tertinggal karena dianggap tidak mampu mengikuti materi.",
+                    "B. Menyediakan bahan ajar aksesibel (seperti audio, teks berfont besar, dan visual konkret makna kata) serta pendampingan personal yang ramah.",
+                    "C. Memindahkan siswa ABK ke ruang belakang tanpa diberikan aktivitas belajar.",
+                    "D. Memberikan standar penilaian yang sama persis tanpa penyesuaian sama sekali.",
+                    "E. Menugaskan siswa ABK hanya untuk menyalin huruf Arab tanpa makna."
+                ],
+                answer: "B",
+                explanation: "Lingkungan belajar yang akomodatif bagi ABK menyediakan aksesibilitas media dan pendampingan sesuai kebutuhan khusus."
+            },
+            {
+                id: 33,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 5)",
+                text: "Materi Wawasan Kebangsaan dalam perspektif Al-Qur'an dan Hadis disajikan secara kaku sehingga terasa jauh dari kehidupan generasi muda. Pendekatan pembelajaran yang relevan untuk menciptakan lingkungan belajar yang adaptif adalah...",
+                options: [
+                    "A. Menggunakan metode dikte selama dua jam pelajaran.",
+                    "B. Menggunakan pendekatan kontekstual berbasis isu lokal dan global (seperti kebinekaan di ruang digital) sehingga siswa siap beradaptasi dalam masyarakat multikultural.",
+                    "C. Mengharuskan siswa menghafal teks pidato lama tanpa makna.",
+                    "D. Menghindari diskusi mengenai keberagaman suku dan budaya.",
+                    "E. Hanya menggunakan lembar kerja cetak yang sudah usang."
+                ],
+                answer: "B",
+                explanation: "Lingkungan adaptif menghubungkan wawasan kebangsaan dengan tantangan nyata multikulturalisme era modern."
+            },
+            {
+                id: 34,
+                topic: "Pendidikan Karakter dalam Al-Qur'an Hadis (KL-PPG 5)",
+                text: "Penyajian materi Pendidikan Karakter dalam perspektif Al-Qur'an dan Hadis masih terbatas pada teori tanpa membiasakan inovasi perilaku. Pendekatan pembelajaran yang relevan untuk menciptakan lingkungan belajar yang progresif adalah...",
+                options: [
+                    "A. Menilai karakter siswa hanya dari jawaban benar pada ujian pilihan ganda.",
+                    "B. Menerapkan pembelajaran berbasis proyek aksi sosial (service learning) di lingkungan sekitar sehingga karakter siswa terus tumbuh dan berkembang secara nyata.",
+                    "C. Menegur siswa hanya ketika melakukan kesalahan berat.",
+                    "D. Memberikan ceramah moral setiap pagi tanpa teladan nyata.",
+                    "E. Membiarkan siswa beraktivitas tanpa panduan nilai."
+                ],
+                answer: "B",
+                explanation: "Lingkungan belajar yang progresif mendorong pertumbuhan karakter yang berkelanjutan melalui aksi nyata (service learning)."
+            },
+            {
+                id: 35,
+                topic: "Moderasi Beragama / Wasathiyyah (KL-PPG 5)",
+                text: "Materi Moderasi Beragama dalam konteks Al-Qur'an dan Hadis disampaikan secara serius dan menegangkan sehingga siswa enggan berpartisipasi aktif. Pendekatan pembelajaran yang relevan untuk menciptakan lingkungan belajar yang membahagiakan adalah...",
+                options: [
+                    "A. Menerapkan gamifikasi edukatif atau role-play (bermain peran) tentang dialog lintas budaya dalam suasana kelas yang santai, akrab, dan penuh apresiasi.",
+                    "B. Memberikan sanksi hafalan ayat bagi siswa yang tidak serius.",
+                    "C. Menyuruh siswa duduk diam dan tidak boleh berbicara sedikit pun.",
+                    "D. Mengadakan ujian esai panjang di akhir pertemuan.",
+                    "E. Membahas isu konflik agama secara menakutkan."
+                ],
+                answer: "A",
+                explanation: "Gamifikasi dan role-play menciptakan pengalaman belajar yang menyenangkan (joyful) untuk menanamkan nilai moderasi."
+            },
+            {
+                id: 36,
+                topic: "Konsep Dasar Ulum al-Qur'an (KL-PPG 6)",
+                text: "Dalam pembelajaran materi Qashash dalam Al-Qur'an menggunakan pendekatan PBL, guru mendapati siswa memiliki kemampuan analisis dan gaya komunikasi yang beragam. Teknik asesmen yang tepat sesuai karakter peserta didik pada aspek keterampilan adalah...",
+                options: [
+                    "A. Tes pilihan ganda sebanyak 50 butir secara tertulis.",
+                    "B. Asesmen kinerja (unjuk kerja) berupa presentasi hasil pemecahan masalah berbasis kisah Al-Qur'an.",
+                    "C. Tes hafalan tanggal turunnya ayat secara lisan.",
+                    "D. Daftar cek kehadiran harian siswa di kelas.",
+                    "E. Kuesioner kepuasan orang tua terhadap fasilitas madrasah."
+                ],
+                answer: "B",
+                explanation: "Aspek keterampilan dalam PBL paling tepat diukur menggunakan teknik asesmen kinerja/unjuk kerja."
+            },
+            {
+                id: 37,
+                topic: "Konsep Dasar Ulum al-Hadis (KL-PPG 6)",
+                text: "Pembelajaran materi pemahaman struktur hadis dilakukan dengan pendekatan PjBL di mana siswa membuat produk bagan atau infografis struktur sanad dan matan. Instrumen asesmen yang tepat sesuai karakter peserta didik pada aspek keterampilan adalah...",
+                options: [
+                    "A. Lembar soal menjodohkan istilah hadis.",
+                    "B. Rubrik penilaian proyek yang mencakup kriteria ketepatan isi sanad/matan, kreativitas visual, dan kerapian penyajian.",
+                    "C. Angket skala Likert tentang minat membaca.",
+                    "D. Kartu catatan pelanggaran tata tertib.",
+                    "E. Soal isian singkat tentang arti kata hadis."
+                ],
+                answer: "B",
+                explanation: "Instrumen yang paling tepat untuk menilai produk proyek PjBL adalah rubrik penilaian proyek dengan kriteria jelas."
+            },
+            {
+                id: 38,
+                topic: "Analisis Keotentikan Hadis (KL-PPG 6)",
+                text: "Pembelajaran materi Al-Jarh wa Ta'dil dilakukan dengan pendekatan Deep Learning di lingkungan belajar yang kolaboratif. Teknik asesmen yang tepat sesuai lingkungan belajar pada aspek sikap adalah...",
+                options: [
+                    "A. Observasi sikap objektif dan menghargai pendapat teman selama proses diskusi kelompok berlangsung.",
+                    "B. Tes tertulis uraian panjang tentang biografi perawi.",
+                    "C. Ujian praktik membaca kitab kuning secara individu.",
+                    "D. Pengukuran tinggi badan dan kesehatan siswa.",
+                    "E. Kuis kecepatan menjawab secara individu."
+                ],
+                answer: "A",
+                explanation: "Teknik asesmen aspek sikap dalam lingkungan diskusi kolaboratif adalah observasi langsung."
+            },
+            {
+                id: 39,
+                topic: "Kajian Tafsir al-Qur'an (KL-PPG 6)",
+                text: "Dalam lingkungan belajar berbasis digital, guru membelajarkan materi Studi Makkiyah dan Madaniyah dalam penafsiran Al-Qur'an. Instrumen asesmen yang tepat sesuai lingkungan belajar pada aspek pengetahuan adalah...",
+                options: [
+                    "A. Lembar observasi sikap sopan santun.",
+                    "B. Soal kuis interaktif digital (seperti Quizizz atau Kahoot) berbasis studi kasus ciri-ciri ayat Makkiyah dan Madaniyah.",
+                    "C. Rubrik penilaian senam pagi.",
+                    "D. Catatan anekdot pelanggaran kelas.",
+                    "E. Daftar hadir siswa."
+                ],
+                answer: "B",
+                explanation: "Di lingkungan belajar digital, aspek pengetahuan tepat diukur dengan instrumen kuis interaktif digital berbasis HOTS."
+            },
+            {
+                id: 40,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 6)",
+                text: "Tujuan pembelajaran materi Konsep Tawassuth adalah agar siswa mampu menganalisis contoh sikap moderat dan menerapkannya dalam kehidupan sehari-hari. Teknik asesmen yang tepat sesuai tujuan pembelajaran pada aspek sikap adalah...",
+                options: [
+                    "A. Penilaian diri (self-assessment) dan penilaian antar-teman (peer-assessment) mengenai pembiasaan sikap moderat dan menghargai perbedaan.",
+                    "B. Tes tertulis pilihan ganda tentang definisi kata tawassuth.",
+                    "C. Tes hafalan nama-nama ulama moderat.",
+                    "D. Penilaian kecepatan menulis kaligrafi.",
+                    "E. Ujian praktik membuat poster."
+                ],
+                answer: "A",
+                explanation: "Pembiasaan sikap moderat sehari-hari sangat efektif dievaluasi melalui penilaian diri dan penilaian antar-teman."
+            },
+            {
+                id: 41,
+                topic: "Konsep Tawassuth, Tawazun & Tasamuh (KL-PPG 6)",
+                text: "Tujuan pembelajaran materi Konsep Tawazun menuntut siswa mampu merancang jadwal kegiatan harian yang seimbang antara belajar, ibadah, dan istirahat. Instrumen asesmen yang tepat sesuai tujuan pembelajaran pada aspek keterampilan adalah...",
+                options: [
+                    "A. Lembar soal pilihan ganda.",
+                    "B. Rubrik penilaian produk jadwal harian/portofolio refleksi keseimbangan hidup siswa.",
+                    "C. Daftar cek hafalan doa.",
+                    "D. Kuesioner latar belakang keluarga.",
+                    "E. Tes lisan definisi tawazun."
+                ],
+                answer: "B",
+                explanation: "Produk rancangan jadwal harian dinilai menggunakan rubrik penilaian produk/portofolio."
+            },
+            {
+                id: 42,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 6)",
+                text: "Berdasarkan hasil asesmen sebelumnya, diketahui sebagian besar siswa masih kesulitan memahami konsep dasar Pendekatan Semantik dalam kajian Al-Qur'an. Teknik asesmen yang tepat untuk mempertimbangkan hasil asesmen sebelumnya pada aspek pengetahuan adalah...",
+                options: [
+                    "A. Langsung memberikan soal olimpiade yang sangat rumit.",
+                    "B. Melakukan asesmen formatif bertahap (seperti pertanyaan pemantik dan kuis diagnostik ulang) setelah memberikan penguatan materi.",
+                    "C. Menghapus nilai sebelumnya tanpa tindak lanjut.",
+                    "D. Mengganti seluruh mata pelajaran dengan kegiatan olahraga.",
+                    "E. Memberikan nilai tuntas kepada semua siswa tanpa tes."
+                ],
+                answer: "B",
+                explanation: "Asesmen formatif bertahap diperlukan untuk memantau perkembangan pemahaman pasca-remedial atau penguatan."
+            },
+            {
+                id: 43,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 6)",
+                text: "Hasil asesmen sebelumnya menunjukkan bahwa pengetahuan siswa tentang Wawasan Kebangsaan sudah sangat baik, namun partisipasi kerja sama masih rendah. Instrumen asesmen yang tepat dengan mempertimbangkan hasil asesmen sebelumnya pada aspek sikap adalah...",
+                options: [
+                    "A. Soal pilihan ganda tentang sejarah Indonesia.",
+                    "B. Lembar observasi partisipasi dan kolaborasi (serta jurnal sikap) selama kegiatan diskusi kebangsaan.",
+                    "C. Tes hafalan lirik lagu wajib nasional.",
+                    "D. Soal esai panjang yang dikerjakan di rumah.",
+                    "E. Pengukuran kemampuan membaca cepat."
+                ],
+                answer: "B",
+                explanation: "Fokus instrumen disesuaikan dengan kebutuhan perbaikan hasil sebelumnya, yakni aspek sikap kolaborasi melalui lembar observasi/jurnal."
+            },
+            {
+                id: 44,
+                topic: "Pendidikan Karakter dalam Al-Qur'an Hadis (KL-PPG 7)",
+                text: "Dari hasil asesmen awal diketahui bahwa siswa memiliki latar belakang pemahaman agama yang beragam pada materi Pengembangan Nilai-Nilai Karakter. Teknik asesmen yang tepat dengan mempertimbangkan hasil asesmen awal pada aspek sikap adalah...",
+                options: [
+                    "A. Jurnal refleksi harian mengenai pengalaman praktik nilai kejujuran dan tanggung jawab yang disesuaikan dengan konteks masing-masing siswa.",
+                    "B. Ujian tertulis standar tinggi tanpa memperhatikan kemampuan awal.",
+                    "C. Menilai siswa dari penampilan fisik semata.",
+                    "D. Hanya memberi nilai kepada siswa yang paling cepat selesai.",
+                    "E. Menghilangkan seluruh kegiatan refleksi."
+                ],
+                answer: "A",
+                explanation: "Jurnal refleksi harian memfasilitasi pemantauan perkembangan sikap secara personal sesuai kondisi awal siswa."
+            },
+            {
+                id: 45,
+                topic: "Moderasi Beragama / Wasathiyyah (KL-PPG 7)",
+                text: "Hasil asesmen awal menunjukkan siswa telah familiar dengan istilah Moderasi Beragama dari media sosial, tetapi pemahamannya masih dangkal. Instrumen asesmen yang tepat dengan mempertimbangkan hasil asesmen awal pada aspek pengetahuan adalah...",
+                options: [
+                    "A. Daftar cek kehadiran.",
+                    "B. Soal uraian berbasis analisis kasus (HOTS) untuk menguji kedalaman pemahaman dan meluruskan miskonsepsi yang muncul dari media sosial.",
+                    "C. Soal pilihan ganda tingkat hafalan (C1).",
+                    "D. Kuesioner hobi siswa.",
+                    "E. Penilaian kerapian seragam."
+                ],
+                answer: "B",
+                explanation: "Untuk mengatasi pemahaman dangkal dari hasil asesmen awal, gunakan soal uraian analisis kasus guna memperdalam penalaran."
+            },
+            {
+                id: 46,
+                topic: "Kajian Tafsir al-Qur'an (KL-PPG 7)",
+                text: "Dalam merencanakan pembelajaran materi Studi Makkiyah dan Madaniyah, seorang guru hanya menyalin RPP/modul ajar dari internet tanpa menyesuaikan dengan karakteristik siswa dan perkembangan teknologi. Praktik baik (best practice) dalam merefleksikan perencanaan pembelajaran secara berkelanjutan adalah...",
+                options: [
+                    "A. Tetap menggunakan modul internet tersebut karena lebih praktis.",
+                    "B. Melakukan evaluasi diri terhadap modul ajar, menyesuaikan konten dengan tingkat kemampuan siswa, memilih metode aktif, serta mengintegrasikan media digital relevan.",
+                    "C. Mengajar tanpa membuat rencana pembelajaran sama sekali.",
+                    "D. Menyalahkan siswa jika rencana dari internet tidak berhasil.",
+                    "E. Menghapus materi Makkiyah dan Madaniyah dari kurikulum."
+                ],
+                answer: "B",
+                explanation: "Refleksi perencanaan yang baik memadukan penyesuaian konten, pedagogi, dan teknologi secara sadar sesuai kebutuhan siswa."
+            },
+            {
+                id: 47,
+                topic: "Analisis Keotentikan Hadis (KL-PPG 7)",
+                text: "Saat melaksanakan pembelajaran materi Metode Takhrij Hadis, guru mendapati siswa kebingungan menggunakan kitab hadis cetak dan suasana kelas menjadi pasif. Praktik baik (best practice) dalam merefleksikan pelaksanaan pembelajaran adalah...",
+                options: [
+                    "A. Tetap melanjutkan ceramah hingga jam pelajaran berakhir.",
+                    "B. Segera melakukan penyesuaian strategi dengan memadukan demonstrasi langsung menggunakan aplikasi hadis digital dan pendampingan tutor sebaya agar kelas kembali aktif.",
+                    "C. Memarahi siswa karena dianggap kurang cerdas.",
+                    "D. Mengakhiri pelajaran lebih awal tanpa penyelesaian materi.",
+                    "E. Memberikan tugas tambahan yang sangat banyak."
+                ],
+                answer: "B",
+                explanation: "Refleksi dalam pelaksanaan (reflection-in-action) menuntut guru cepat menyesuaikan strategi dan teknologi saat menemui kendala."
+            },
+            {
+                id: 48,
+                topic: "Makna Filosofis Materi Al-Qur'an Hadis (KL-PPG 7)",
+                text: "Seorang guru mengevaluasi pembelajaran materi Hermeneutik dalam Kajian Al-Qur'an hanya menggunakan soal hafalan tertulis yang membuat peserta didik Gen Z dan Alpha merasa tidak tertarik. Praktik baik (best practice) dalam merefleksikan evaluasi pembelajaran yang sesuai gaya belajar mereka adalah...",
+                options: [
+                    "A. Mempertahankan soal hafalan karena sudah tradisi sejak lama.",
+                    "B. Merancang ulang evaluasi menjadi asesmen berbasis proyek digital atau studi kasus interaktif yang menuntut penalaran kritis dan relevan dengan dunia Gen Z dan Alpha.",
+                    "C. Menurunkan standar penilaian agar semua siswa mendapat nilai 100.",
+                    "D. Menghapus evaluasi sama sekali.",
+                    "E. Menyuruh siswa menyalin buku paket sebagai pengganti ujian."
+                ],
+                answer: "B",
+                explanation: "Evaluasi untuk Gen Z dan Alpha perlu dikemas secara interaktif, kontekstual, dan berbasis teknologi serta penalaran kritis."
+            },
+            {
+                id: 49,
+                topic: "Guru Profesional di Era Digital dan AI (KL-PPG 8)",
+                text: "Seorang guru Al-Qur'an Hadis aktif mengikuti pelatihan literasi digital, memanfaatkan AI secara etis untuk membantu menyusun bahan ajar, serta rutin melakukan refleksi mandiri. Penilaian terhadap kemampuan guru tersebut sebagai modal pengembangan diri berkelanjutan adalah...",
+                options: [
+                    "A. Berlebihan karena guru agama cukup menguasai kitab klasik tanpa teknologi.",
+                    "B. Sangat baik karena menunjukkan profil guru profesional yang adaptif, reflektif, dan siap berinovasi di era digital dan AI tanpa kehilangan otoritas keilmuan.",
+                    "C. Tidak relevan dengan peningkatan kualitas pembelajaran di kelas.",
+                    "D. Berbahaya karena teknologi pasti menggantikan peran guru.",
+                    "E. Cukup dilakukan sekali saja sepanjang masa kerja."
+                ],
+                answer: "B",
+                explanation: "Penguasaan teknologi dan AI secara etis merupakan modal penting pengembangan keprofesian berkelanjutan (PKB)."
+            },
+            {
+                id: 50,
+                topic: "Guru Profesional dan AI (KL-PPG 8)",
+                text: "Dalam penggunaan AI untuk pembelajaran Al-Qur'an Hadis, seorang guru menemukan masalah bahwa sebagian siswa hanya menyalin jawaban dari AI (plagiarisme) tanpa memverifikasi keabsahan ayat atau hadisnya. Solusi ilmiah yang paling tepat untuk menunjukkan jati diri guru profesional melalui penelitian atau karya inovatif adalah...",
+                options: [
+                    "A. Melarang total penggunaan komputer dan internet di lingkungan madrasah.",
+                    "B. Melakukan Penelitian Tindakan Kelas (PTK) atau mengembangkan model pembelajaran berbasis literasi AI yang melatih verifikasi sumber primer (tabayyun digital) sesuai gaya belajar Gen Z dan Alpha.",
+                    "C. Membiarkan siswa menyalin jawaban AI asalkan tugas terkumpul tepat waktu.",
+                    "D. Menurunkan nilai siswa tanpa memberikan edukasi etika akademik.",
+                    "E. Berhenti memberikan tugas analisis kepada siswa."
+                ],
+                answer: "B",
+                explanation: "Guru profesional mengidentifikasi masalah pembelajaran berbasis AI dan menyelesaikannya secara ilmiah melalui PTK atau inovasi literasi AI (tabayyun digital)."
+            }
+        ];
+
+        // STATE APLIKASI
+        let state = {
+            studentName: "",
+            currentIdx: 0,
+            answers: {},      // { questionId: "A" | "B" | "C" | "D" | "E" }
+            marked: {},       // { questionId: true }
+            timeLeft: 120 * 60, // 120 menit dalam detik
+            timerInterval: null,
+            examActive: false,
+            violations: 0,
+            warned5Min: false,
+            audioReady: false,
+            lastBlurTime: 0
+        };
+
+        // STORAGE KEYS
+        const STORAGE_RESULTS = "cbt_ppg_qh_results_v1";
+        const STORAGE_PASS = "cbt_ppg_qh_teacher_pass";
+        const STORAGE_WEBHOOK = "cbt_ppg_qh_webhook_url";
+
+        // AUDIO (Tone.js)
+        let synth = null;
+        function initAudio() {
+            try {
+                if (typeof Tone !== 'undefined' && !synth) {
+                    Tone.start();
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.1, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                    state.audioReady = true;
+                }
+            } catch (e) {}
+        }
+
+        function playSound(type = 'click') {
+            try {
+                if (!synth) return;
+                if (type === 'click') synth.triggerAttackRelease('C5', '0.05');
+                else if (type === 'warn') synth.triggerAttackRelease('A3', '0.25');
+                else if (type === 'finish') {
+                    synth.triggerAttackRelease('C5', '0.1', Tone.now());
+                    synth.triggerAttackRelease('E5', '0.1', Tone.now() + 0.12);
+                    synth.triggerAttackRelease('G5', '0.25', Tone.now() + 0.24);
+                }
+            } catch (e) {}
+        }
+
+        // UTILITY: SHOW PAGE
+        function showPage(pageId) {
+            ['pageLogin', 'pageExam', 'pageResult', 'pageTeacherLogin', 'pageTeacherDashboard'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(pageId);
+            if (target) target.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // UTILITY: CUSTOM MODAL
+        function showModal({ title, message, icon = 'info', showCancel = false, okText = 'Mengerti', onOk = null }) {
+            const modal = document.getElementById('customModal');
+            const iconBox = document.getElementById('modalIcon');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            const okBtn = document.getElementById('modalOkBtn');
+            const cancelBtn = document.getElementById('modalCancelBtn');
+
+            okBtn.textContent = okText;
+            if (icon === 'warning' || icon === 'danger') {
+                iconBox.className = 'w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-xl';
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                okBtn.className = 'px-5 py-2 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700 shadow-md transition';
+            } else {
+                iconBox.className = 'w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-xl';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+                okBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md transition';
+            }
+
+            if (showCancel) cancelBtn.classList.remove('hidden');
+            else cancelBtn.classList.add('hidden');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            okBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (onOk) onOk();
+            };
+            cancelBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+        }
+
+        function showToast(text, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = text;
+            const icon = document.getElementById('toastIcon');
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-check-circle text-emerald-400';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // FULLSCREEN HELPER
+        function toggleFullScreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    const elem = document.documentElement;
+                    if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+                    else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        // START EXAM
+        function handleStartExam(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('studentName').value.trim();
+            if (!nameInput) {
+                showModal({ title: 'Perhatian', message: 'Silakan masukkan nama lengkap Anda terlebih dahulu.', icon: 'warning' });
+                return;
+            }
+            initAudio();
+            playSound('click');
+
+            state.studentName = nameInput;
+            state.currentIdx = 0;
+            state.answers = {};
+            state.marked = {};
+            state.timeLeft = 120 * 60;
+            state.violations = 0;
+            state.examActive = true;
+            state.warned5Min = false;
+
+            document.getElementById('examStudentName').textContent = state.studentName;
+            document.getElementById('violationCount').textContent = '0';
+
+            showPage('pageExam');
+            toggleFullScreen();
+            renderQuestion();
+            renderNavGrids();
+            startTimer();
+        }
+
+        // TIMER
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            updateTimerUI();
+            state.timerInterval = setInterval(() => {
+                if (!state.examActive) return;
+                state.timeLeft--;
+                updateTimerUI();
+
+                if (state.timeLeft === 300 && !state.warned5Min) {
+                    state.warned5Min = true;
+                    playSound('warn');
+                    showToast('Waktu tersisa 5 menit! Segera periksa jawaban Anda.', true);
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitExam('Waktu Habis (Auto Submit)');
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(state.timeLeft / 60);
+            const secs = state.timeLeft % 60;
+            document.getElementById('timerDisplay').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const box = document.getElementById('timerBox');
+            if (state.timeLeft <= 300) {
+                box.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-mono font-bold text-sm sm:text-base shadow-md animate-pulse-alert';
+            }
+        }
+
+        // ANTI-CURANG (VISIBILITY & BLUR)
+        function handleCheatDetected() {
+            if (!state.examActive) return;
+            const now = Date.now();
+            // Debounce agar tidak double-trigger antara visibilitychange dan blur
+            if (now - state.lastBlurTime < 1500) return;
+            state.lastBlurTime = now;
+
+            state.violations++;
+            document.getElementById('violationCount').textContent = state.violations;
+            playSound('warn');
+
+            if (state.violations >= 3) {
+                submitExam('Ujian dihentikan karena keluar dari aplikasi.');
+                showModal({
+                    title: 'Ujian Dihentikan',
+                    message: 'Ujian dihentikan karena keluar dari aplikasi. Anda telah melakukan pelanggaran sebanyak 3 kali.',
+                    icon: 'danger',
+                    okText: 'Lihat Hasil'
+                });
+            } else {
+                showModal({
+                    title: `Peringatan Kecurangan (${state.violations}/3)`,
+                    message: `Anda terdeteksi melakukan kecurangan (berpindah tab / membuka aplikasi lain / minimize layar). Jika mencapai 3 kali, ujian akan otomatis dihentikan!`,
+                    icon: 'warning',
+                    okText: 'Saya Mengerti'
+                });
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.examActive) {
+                handleCheatDetected();
+            }
+        });
+        window.addEventListener('blur', () => {
+            if (state.examActive) {
+                handleCheatDetected();
+            }
+        });
+
+        // RENDER SOAL
+        function renderQuestion() {
+            const q = questions[state.currentIdx];
+            document.getElementById('currentQuestionNumber').textContent = q.id;
+            document.getElementById('questionTopic').textContent = q.topic;
+            document.getElementById('questionText').textContent = q.text;
+
+            const markBtn = document.getElementById('markBtn');
+            if (state.marked[q.id]) {
+                markBtn.className = 'px-3 py-1 rounded-lg border border-amber-500 bg-amber-400 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition';
+                markBtn.innerHTML = '<i class="fa-solid fa-flag"></i><span>Ditandai Ragu</span>';
+            } else {
+                markBtn.className = 'px-3 py-1 rounded-lg border border-amber-300 bg-white text-amber-700 hover:bg-amber-50 text-xs font-semibold flex items-center gap-1.5 transition';
+                markBtn.innerHTML = '<i class="fa-regular fa-flag"></i><span>Ragu-ragu</span>';
+            }
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            q.options.forEach((optText, i) => {
+                const letter = letters[i];
+                const isSelected = state.answers[q.id] === letter;
+                const cleanText = optText.replace(/^[A-E]\.\s*/, '');
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectOption(q.id, letter);
+                btn.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+                    isSelected
+                        ? 'border-emerald-600 bg-emerald-50/80 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center font-bold text-sm transition ${
+                        isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'
+                    }">${letter}</span>
+                    <span class="text-sm sm:text-[15px] leading-relaxed ${isSelected ? 'text-emerald-950 font-semibold' : 'text-slate-700'}">${cleanText}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            document.getElementById('prevBtn').disabled = state.currentIdx === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            if (state.currentIdx === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+            }
+
+            renderNavGrids();
+        }
+
+        function selectOption(qId, letter) {
+            playSound('click');
+            state.answers[qId] = letter;
+            renderQuestion();
+        }
+
+        function toggleMarkQuestion() {
+            playSound('click');
+            const qId = questions[state.currentIdx].id;
+            state.marked[qId] = !state.marked[qId];
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentIdx > 0) {
+                playSound('click');
+                state.currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentIdx < questions.length - 1) {
+                playSound('click');
+                state.currentIdx++;
+                renderQuestion();
+            }
+        }
+
+        function goToQuestion(idx) {
+            playSound('click');
+            state.currentIdx = idx;
+            renderQuestion();
+            const drawer = document.getElementById('mobileNavDrawer');
+            if (!drawer.classList.contains('hidden')) drawer.classList.add('hidden');
+        }
+
+        function toggleNavDrawer() {
+            const drawer = document.getElementById('mobileNavDrawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function renderNavGrids() {
+            const answeredCount = Object.keys(state.answers).length;
+            document.getElementById('answeredCount').textContent = answeredCount;
+            document.getElementById('mobileProgressText').textContent = `${answeredCount}/50`;
+
+            ['questionNavGrid', 'mobileQuestionNavGrid'].forEach(gridId => {
+                const grid = document.getElementById(gridId);
+                if (!grid) return;
+                grid.innerHTML = '';
+                questions.forEach((q, idx) => {
+                    const isCurrent = idx === state.currentIdx;
+                    const isAnswered = !!state.answers[q.id];
+                    const isMarked = !!state.marked[q.id];
+
+                    let cls = 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200';
+                    if (isAnswered) cls = 'bg-emerald-600 text-white border border-emerald-700';
+                    if (isMarked) cls = 'bg-amber-400 text-amber-950 border border-amber-500';
+                    if (isCurrent) cls = 'bg-blue-600 text-white ring-2 ring-blue-300 border border-blue-700 font-extrabold';
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.onclick = () => goToQuestion(idx);
+                    btn.className = `h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ${cls}`;
+                    btn.textContent = q.id;
+                    grid.appendChild(btn);
+                });
+            });
+        }
+
+        // SUBMIT EXAM
+        function confirmSubmitExam() {
+            const unanswered = questions.length - Object.keys(state.answers).length;
+            const msg = unanswered > 0
+                ? `Masih ada ${unanswered} soal yang belum Anda jawab. Apakah Anda yakin ingin mengakhiri ujian sekarang?`
+                : 'Semua soal telah terjawab. Apakah Anda yakin ingin mengumpulkan jawaban sekarang?';
+
+            showModal({
+                title: 'Konfirmasi Pengumpulan',
+                message: msg,
+                icon: 'info',
+                showCancel: true,
+                okText: 'Ya, Kumpulkan',
+                onOk: () => submitExam('Selesai Mandiri')
+            });
+        }
+
+        function submitExam(statusReason) {
+            if (!state.examActive) return;
+            state.examActive = false;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            playSound('finish');
+
+            // Keluar fullscreen jika aktif
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (e) {}
+
+            // Hitung nilai (Skor 2 per benar)
+            let correctCount = 0;
+            questions.forEach(q => {
+                if (state.answers[q.id] === q.answer) correctCount++;
+            });
+            const finalScore = correctCount * 2;
+            const finishedAt = new Date().toLocaleString('id-ID', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+
+            // Simpan ke LocalStorage
+            const record = {
+                name: state.studentName,
+                correct: correctCount,
+                total: questions.length,
+                score: finalScore,
+                violations: state.violations,
+                status: statusReason,
+                time: finishedAt
+            };
+            saveResultRecord(record);
+
+            // Kirim ke Google Spreadsheet Webhook jika sudah dikonfigurasi
+            sendToSpreadsheet(record);
+
+            // Tampilkan di halaman hasil
+            document.getElementById('resName').textContent = record.name;
+            document.getElementById('resScore').textContent = record.score;
+            document.getElementById('resCorrect').textContent = `${record.correct} / ${record.total}`;
+            document.getElementById('resTime').textContent = record.time;
+            document.getElementById('resultStatusMsg').textContent = statusReason;
+
+            buildReviewList();
+            showPage('pageResult');
+        }
+
+        function saveResultRecord(record) {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_RESULTS) || '[]');
+                list.unshift(record);
+                localStorage.setItem(STORAGE_RESULTS, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function sendToSpreadsheet(record) {
+            const url = localStorage.getItem(STORAGE_WEBHOOK);
+            if (!url) return;
+            const statusEl = document.getElementById('syncStatusText');
+            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-blue-600"></i> Mengirim data ke Google Spreadsheet...';
+
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(record)
+            }).then(() => {
+                statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> Data berhasil tersimpan di perangkat & dikirim ke Spreadsheet.';
+            }).catch(() => {
+                statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Tersimpan lokal. Pengiriman ke Spreadsheet gagal/offline.';
+            });
+        }
+
+        function toggleReviewSection() {
+            const sec = document.getElementById('reviewSection');
+            sec.classList.toggle('hidden');
+            if (!sec.classList.contains('hidden')) {
+                sec.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function buildReviewList() {
+            const list = document.getElementById('reviewList');
+            list.innerHTML = '';
+            questions.forEach(q => {
+                const userAns = state.answers[q.id] || '-';
+                const isCorrect = userAns === q.answer;
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 border-l-4 shadow-sm ${isCorrect ? 'border-emerald-500' : 'border-rose-500'}`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-bold text-slate-900 text-sm">Soal No. ${q.id}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${isCorrect ? 'Benar (+2)' : 'Salah (0)'}
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-700 mb-3 leading-relaxed">${q.text}</p>
+                    <div class="flex flex-wrap gap-3 text-xs font-semibold mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700">Jawaban Anda: <strong>${userAns}</strong></span>
+                        <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800">Kunci Jawaban: <strong>${q.answer}</strong></span>
+                    </div>
+                    <div class="text-xs text-slate-600 bg-blue-50/70 p-3 rounded-xl border border-blue-100">
+                        <strong class="text-blue-900"><i class="fa-solid fa-lightbulb mr-1"></i> Pembahasan:</strong> ${q.explanation}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // PORTAL & DASHBOARD GURU
+        // ==========================================
+        function getTeacherPass() {
+            return localStorage.getItem(STORAGE_PASS) || '12345';
+        }
+
+        function openTeacherLogin() {
+            document.getElementById('teacherPassInput').value = '';
+            showPage('pageTeacherLogin');
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('teacherPassInput').value;
+            if (input === getTeacherPass()) {
+                playSound('click');
+                document.getElementById('sheetWebhookUrl').value = localStorage.getItem(STORAGE_WEBHOOK) || '';
+                renderTeacherTable();
+                showPage('pageTeacherDashboard');
+            } else {
+                playSound('warn');
+                showModal({ title: 'Akses Ditolak', message: 'Password guru yang Anda masukkan salah.', icon: 'danger' });
+            }
+        }
+
+        function updateTeacherPassword() {
+            const val = document.getElementById('newTeacherPass').value.trim();
+            if (val.length < 3) {
+                showToast('Password minimal 3 karakter!', true);
+                return;
+            }
+            localStorage.setItem(STORAGE_PASS, val);
+            document.getElementById('newTeacherPass').value = '';
+            showToast('Password guru berhasil diperbarui!');
+        }
+
+        function saveWebhookUrl() {
+            const val = document.getElementById('sheetWebhookUrl').value.trim();
+            localStorage.setItem(STORAGE_WEBHOOK, val);
+            showToast('URL Webhook Google Spreadsheet disimpan!');
+        }
+
+        function renderTeacherTable() {
+            const tbody = document.getElementById('teacherTableBody');
+            const list = JSON.parse(localStorage.getItem(STORAGE_RESULTS) || '[]');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400 text-sm">Belum ada data peserta yang menyelesaikan ujian.</td></tr>`;
+                return;
+            }
+
+            list.forEach((r, i) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-slate-500 font-medium">${i + 1}</td>
+                    <td class="px-4 py-3 font-bold text-slate-900">${r.name}</td>
+                    <td class="px-4 py-3 text-center text-emerald-700 font-semibold">${r.correct}/${r.total}</td>
+                    <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold">${r.score}</span></td>
+                    <td class="px-4 py-3 text-center ${r.violations > 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${r.violations}x</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${r.status}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${r.time}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearAllResults() {
+            showModal({
+                title: 'Hapus Semua Data?',
+                message: 'Seluruh rekap nilai peserta yang tersimpan lokal akan dihapus permanen.',
+                icon: 'warning',
+                showCancel: true,
+                okText: 'Hapus',
+                onOk: () => {
+                    localStorage.removeItem(STORAGE_RESULTS);
+                    renderTeacherTable();
+                    showToast('Seluruh data berhasil dihapus.');
+                }
+            });
+        }
+
+        // EKSPOR CSV
+        function exportToCSV() {
+            const list = JSON.parse(localStorage.getItem(STORAGE_RESULTS) || '[]');
+            if (list.length === 0) {
+                showToast('Tidak ada data untuk diunduh.', true);
+                return;
+            }
+            const headers = ['No', 'Nama Peserta', 'Jumlah Benar', 'Nilai Akhir', 'Pelanggaran', 'Status', 'Waktu Selesai'];
+            const rows = list.map((r, i) => [
+                i + 1,
+                `"${r.name.replace(/"/g, '""')}"`,
+                r.correct,
+                r.score,
+                r.violations,
+                `"${r.status}"`,
+                `"${r.time}"`
+            ]);
+            const csv = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Nilai_UP_PPG_Quran_Hadis_${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        // EKSPOR PDF
+        function exportToPDF() {
+            const list = JSON.parse(localStorage.getItem(STORAGE_RESULTS) || '[]');
+            if (list.length === 0) {
+                showToast('Tidak ada data untuk diunduh.', true);
+                return;
+            }
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFontSize(14);
+                doc.text("REKAP NILAI TRY OUT UP PPG AL-QUR'AN HADIS", 14, 15);
+                doc.setFontSize(10);
+                doc.text("Penyusun: Junialdi, S.Pd, Gr | Sistem CBT Kemenag", 14, 22);
+
+                const body = list.map((r, i) => [
+                    i + 1,
+                    r.name,
+                    `${r.correct}/${r.total}`,
+                    r.score,
+                    `${r.violations}x`,
+                    r.status,
+                    r.time
+                ]);
+
+                doc.autoTable({
+                    startY: 28,
+                    head: [['No', 'Nama Peserta', 'Benar', 'Nilai', 'Pelanggaran', 'Status', 'Waktu Selesai']],
+                    body: body,
+                    theme: 'grid',
+                    headStyles: { fillColor: [5, 150, 105] },
+                    styles: { fontSize: 8 }
+                });
+                doc.save(`Rekap_Nilai_UP_PPG_Quran_Hadis_${Date.now()}.pdf`);
+                showToast('File PDF berhasil diunduh!');
+            } catch (err) {
+                showToast('Gagal membuat PDF.', true);
+            }
+        }
+    </script>
+</body>
+</html>
